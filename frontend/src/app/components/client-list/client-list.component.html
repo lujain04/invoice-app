@@ -1,0 +1,78 @@
+<div class="container">
+
+  <!-- Add Client Form -->
+  <div class="card" *ngIf="showForm">
+    <h2>Add Client</h2>
+    <div *ngIf="formError" class="alert alert-error">{{ formError }}</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Name *</label>
+        <input [(ngModel)]="form.name" placeholder="Full name" />
+      </div>
+      <div class="form-group">
+        <label>Email *</label>
+        <input type="email" [(ngModel)]="form.email" placeholder="email@example.com" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Company *</label>
+        <input [(ngModel)]="form.company" placeholder="Company name" />
+      </div>
+      <div class="form-group">
+        <label>Address</label>
+        <input [(ngModel)]="form.address" placeholder="Street address (optional)" />
+      </div>
+    </div>
+    <div class="flex gap-2 mt-4">
+      <button class="btn btn-primary" (click)="submit()" [disabled]="submitting">
+        {{ submitting ? 'Saving…' : 'Save Client' }}
+      </button>
+      <button class="btn btn-secondary" (click)="toggleForm()">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Client List -->
+  <div class="card">
+    <div class="flex items-center justify-between mb-2">
+      <h2 style="margin-bottom:0">Clients</h2>
+      <button class="btn btn-primary btn-sm" (click)="toggleForm()">
+        {{ showForm ? '✕ Cancel' : '+ Add Client' }}
+      </button>
+    </div>
+
+    <div *ngIf="successMsg" class="alert alert-success">{{ successMsg }}</div>
+
+    <div class="search-row">
+      <input placeholder="Search by name…" [(ngModel)]="nameFilter" (input)="onSearch()" />
+      <input placeholder="Search by company…" [(ngModel)]="companyFilter" (input)="onSearch()" />
+    </div>
+
+    <div *ngIf="loading" class="empty-state">Loading…</div>
+
+    <table *ngIf="!loading && clients.length > 0">
+      <thead>
+        <tr><th>Name</th><th>Email</th><th>Company</th><th>Address</th></tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let c of clients">
+          <td>{{ c.name }}</td>
+          <td>{{ c.email }}</td>
+          <td>{{ c.company }}</td>
+          <td>{{ c.address || '—' }}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <app-pagination
+      [total]="total"
+      [page]="page"
+      [pageSize]="pageSize"
+      (pageChange)="onPageChange($event)">
+    </app-pagination>
+
+    <div *ngIf="!loading && total === 0" class="empty-state">
+      No clients found. Add one above.
+    </div>
+  </div>
+</div>

@@ -1,0 +1,82 @@
+<div class="container">
+  <div class="card">
+    <h2>Import Invoices</h2>
+
+    <p style="font-size:14px;color:#666;margin-bottom:20px">
+      Upload a <strong>CSV</strong> or <strong>Excel</strong> file. Rows are grouped by
+      <code>client_id</code> — one invoice is created per client.
+    </p>
+
+    <div style="background:#f8f9fa;border-radius:6px;padding:12px 16px;margin-bottom:20px;font-size:13px">
+      <strong>Required columns:</strong>
+      <code style="margin-left:8px">client_name</code>
+      <code style="margin-left:8px">description</code>
+      <code style="margin-left:8px">quantity</code>
+      <code style="margin-left:8px">unit_price</code>
+    </div>
+
+    <div class="upload-area"
+         [class.dragover]="dragover"
+         (dragover)="onDragOver($event)"
+         (dragleave)="onDragLeave()"
+         (drop)="onDrop($event)"
+         (click)="fileInput.click()">
+      <input #fileInput type="file" accept=".csv,.xlsx,.xls,.ods" style="display:none" (change)="onFileChange($event)" />
+      <div *ngIf="!selectedFile">
+        <div style="font-size:36px;margin-bottom:8px">📂</div>
+        <div>Drop a file here or <strong>click to browse</strong></div>
+        <div style="font-size:12px;color:#999;margin-top:4px">Supported: CSV, XLSX, XLS, ODS</div>
+      </div>
+      <div *ngIf="selectedFile">
+        <div style="font-size:24px;margin-bottom:6px">📄</div>
+        <strong>{{ selectedFile.name }}</strong>
+        <div style="font-size:12px;color:#999;margin-top:4px">{{ (selectedFile.size / 1024) | number:'1.0-1' }} KB</div>
+      </div>
+    </div>
+
+    <div *ngIf="error" class="alert alert-error mt-4">{{ error }}</div>
+
+    <div class="flex gap-2 mt-4">
+      <button class="btn btn-primary" [disabled]="!selectedFile || uploading" (click)="upload()">
+        {{ uploading ? 'Importing…' : 'Import File' }}
+      </button>
+      <button class="btn btn-secondary" (click)="selectedFile = null; result = null; error = ''" [disabled]="!selectedFile">
+        Clear
+      </button>
+    </div>
+
+    <div *ngIf="result" class="import-summary mt-4">
+
+      <div *ngIf="result.imported > 0" class="alert alert-success">
+        <strong>{{ result.imported }}</strong> invoice{{ result.imported !== 1 ? 's' : '' }} created.
+        <div style="margin-top:10px;display:flex;flex-direction:column;gap:6px">
+          <div *ngFor="let inv of result.invoices">
+            <a [routerLink]="['/invoices', inv.id]" style="font-weight:600">
+              Invoice #{{ inv.id }}
+            </a>
+            &nbsp;—&nbsp;{{ inv.client.name }} ({{ inv.client.company }})
+            &nbsp;·&nbsp;<strong>{{ inv.total | currency }}</strong>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="result.imported === 0" class="alert alert-error">
+        No invoices created — all rows failed validation.
+      </div>
+
+      <div *ngIf="result.failures.length > 0" style="margin-top:16px">
+        <h3>{{ result.failed }} row{{ result.failed !== 1 ? 's' : '' }} failed</h3>
+        <table style="margin-top:8px">
+          <thead><tr><th>Row</th><th>Reason</th></tr></thead>
+          <tbody>
+            <tr *ngFor="let f of result.failures">
+              <td>{{ f.row }}</td>
+              <td>{{ f.reason }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+</div>

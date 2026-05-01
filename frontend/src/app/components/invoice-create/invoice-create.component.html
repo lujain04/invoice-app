@@ -1,0 +1,60 @@
+<div class="container">
+  <div class="card">
+    <h2>New Invoice</h2>
+
+    <div *ngIf="error" class="alert alert-error">{{ error }}</div>
+    <div *ngIf="qtyWarning" class="alert alert-warning">{{ qtyWarning }}</div>
+
+    <div class="form-group">
+      <label>Client</label>
+      <select [(ngModel)]="selectedClientId">
+        <option [ngValue]="null" disabled>Select a client…</option>
+        <option *ngFor="let c of clients" [ngValue]="c.id">{{ c.name }} — {{ c.company }}</option>
+      </select>
+    </div>
+
+    <h3 class="mt-4">Line Items</h3>
+
+    <table class="items-table">
+      <thead>
+        <tr>
+          <th style="width:200px">Catalog Item</th>
+          <th>Description</th>
+          <th style="width:90px">Qty</th>
+          <th style="width:120px">Unit Price</th>
+          <th style="width:110px">Subtotal</th>
+          <th style="width:44px"></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of items; let i = index">
+          <td>
+            <select [(ngModel)]="item.catalogItemId" (change)="onCatalogSelect(item)">
+              <option [ngValue]="null">— manual —</option>
+              <option *ngFor="let ci of catalogItems" [ngValue]="ci.id">{{ ci.name }}</option>
+            </select>
+          </td>
+          <td><input [(ngModel)]="item.description" placeholder="Description" [readonly]="!!item.catalogItemId" [class.locked]="!!item.catalogItemId" /></td>
+          <td><input type="number" min="1" [(ngModel)]="item.quantity" placeholder="1" (change)="onQtyChange(item)" /></td>
+          <td><input type="number" min="0" step="0.01" [(ngModel)]="item.unit_price" placeholder="0.00" [readonly]="!!item.catalogItemId" [class.locked]="!!item.catalogItemId" /></td>
+          <td>{{ ((item.quantity || 0) * (item.unit_price || 0)) | currency }}</td>
+          <td>
+            <button class="btn btn-danger btn-sm" (click)="removeItem(i)" [disabled]="items.length === 1">✕</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="flex gap-2 mt-4 items-center justify-between">
+      <button class="btn btn-secondary" (click)="addItem()">+ Add Item</button>
+      <div class="total-row">Total: {{ total | currency }}</div>
+    </div>
+
+    <div class="flex gap-2 mt-4">
+      <button class="btn btn-primary" (click)="submit()" [disabled]="submitting">
+        {{ submitting ? 'Saving…' : 'Create Invoice' }}
+      </button>
+      <button class="btn btn-secondary" routerLink="/invoices">Cancel</button>
+    </div>
+  </div>
+</div>

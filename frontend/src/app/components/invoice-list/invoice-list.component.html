@@ -1,0 +1,42 @@
+<div class="container">
+  <div class="card">
+    <div class="flex items-center justify-between mb-2">
+      <h2 style="margin-bottom:0">Invoices</h2>
+      <select [(ngModel)]="selectedClientId" (change)="applyFilter()" style="width:260px">
+        <option [ngValue]="null">All clients</option>
+        <option *ngFor="let c of clientOptions" [ngValue]="c.id">{{ c.label }}</option>
+      </select>
+    </div>
+
+    <div *ngIf="loading" class="empty-state">Loading…</div>
+
+    <table *ngIf="!loading && invoices.length > 0">
+      <thead>
+        <tr><th>ID</th><th>Client</th><th>Company</th><th>Date</th><th>Total</th></tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let inv of invoices" [routerLink]="['/invoices', inv.id]" style="cursor:pointer">
+          <td>#{{ inv.id }}</td>
+          <td>{{ inv.client.name }}</td>
+          <td>{{ inv.client.company }}</td>
+          <td>{{ inv.created_at | date:'MMM d, y, h:mm a' }}</td>
+          <td><strong>{{ inv.total | currency }}</strong></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <app-pagination
+      [total]="total"
+      [page]="page"
+      [pageSize]="pageSize"
+      (pageChange)="onPageChange($event)">
+    </app-pagination>
+
+    <div *ngIf="!loading && total === 0 && !selectedClientId" class="empty-state">
+      No invoices yet. <a routerLink="/invoices/create">Create one</a>.
+    </div>
+    <div *ngIf="!loading && total === 0 && selectedClientId" class="empty-state">
+      No invoices for this client.
+    </div>
+  </div>
+</div>

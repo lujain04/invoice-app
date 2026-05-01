@@ -1,0 +1,17 @@
+# Symfony backend
+backend/vendor/
+backend/var/
+backend/.env.local
+backend/.env.*.local
+
+# Angular frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+
+# Docker
+.env.local
+
+# OS
+.DS_Store
+Thumbs.db
